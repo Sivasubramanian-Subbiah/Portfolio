@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sivasubramanian | Senior Business Intelligence Analyst</title>
+<meta name="description" content="Portfolio of Sivasubramanian, Senior Business Intelligence Analyst: dashboards, SLA tracking, billing and retention analytics.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={theme:{extend:{fontFamily:{sans:['Manrope','system-ui','sans-serif']}}}}</script>
+<style>
+  html{scroll-behavior:smooth;scroll-padding-top:4.5rem}
+  body{font-feature-settings:"tnum" 1}
+  :focus-visible{outline:2px solid #4f46e5;outline-offset:2px;border-radius:6px}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body class="bg-slate-50 font-sans text-slate-700 antialiased">
+
+<header class="sticky top-0 z-20 border-b border-slate-200 bg-white/90 backdrop-blur">
+  <div class="mx-auto flex max-w-6xl items-center justify-between px-5 py-3">
+    <a href="#top" class="font-bold tracking-tight text-slate-900">Sivasubramanian</a>
+    <nav class="hidden gap-6 text-sm font-medium sm:flex">
+      <a class="hover:text-indigo-600" href="#experience">Experience</a>
+      <a class="hover:text-indigo-600" href="#projects">Projects</a>
+      <a class="hover:text-indigo-600" href="#fixes">Fixes</a>
+      <a class="hover:text-indigo-600" href="#skills">Skills</a>
+      <a class="hover:text-indigo-600" href="#contact">Contact</a>
+    </nav>
+    <span id="sync" class="inline-flex items-center gap-2 rounded-full border border-slate-200 px-3 py-1 text-xs font-medium text-slate-500" role="status">
+      <span id="dot" class="h-2 w-2 rounded-full bg-slate-300"></span><span id="synctext">Loading data</span>
+    </span>
+  </div>
+</header>
+
+<main id="top">
+  <section class="border-b border-slate-200 bg-white">
+    <div class="mx-auto grid max-w-6xl gap-10 px-5 py-14 lg:grid-cols-5 lg:py-20">
+      <div class="lg:col-span-3">
+        <p id="loc" class="mb-3 text-sm font-medium text-indigo-600"></p>
+        <h1 id="name" class="text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl"></h1>
+        <p id="headline" class="mt-2 text-xl font-semibold text-slate-500"></p>
+        <p id="summary" class="mt-6 max-w-prose text-base leading-relaxed"></p>
+        <div class="mt-8 flex flex-wrap gap-3 text-sm font-semibold">
+          <a href="#projects" class="rounded-lg bg-indigo-600 px-4 py-2.5 text-white hover:bg-indigo-700">View projects</a>
+          <a href="#contact" class="rounded-lg border border-slate-300 px-4 py-2.5 text-slate-700 hover:border-indigo-400 hover:text-indigo-700">Get in touch</a>
+        </div>
+      </div>
+      <div id="metrics" class="grid grid-cols-2 gap-3 lg:col-span-2"></div>
+    </div>
+  </section>
+
+  <section id="experience" class="mx-auto max-w-6xl px-5 py-16">
+    <h2 class="text-2xl font-bold tracking-tight text-slate-900">Experience</h2>
+    <ol id="roles" class="mt-8 space-y-10 border-l border-slate-300 pl-6"></ol>
+  </section>
+
+  <section id="projects" class="border-y border-slate-200 bg-white">
+    <div class="mx-auto max-w-6xl px-5 py-16">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <h2 class="text-2xl font-bold tracking-tight text-slate-900">Projects</h2>
+        <div id="filters" class="flex flex-wrap gap-2" role="group" aria-label="Filter projects by area"></div>
+      </div>
+      <div id="mini" class="mt-8"></div>
+      <div id="grid" class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3"></div>
+    </div>
+  </section>
+
+  <section id="fixes" class="mx-auto max-w-6xl px-5 py-16">
+    <h2 class="text-2xl font-bold tracking-tight text-slate-900">Notable fixes</h2>
+    <div id="fixList" class="mt-8 grid gap-4 sm:grid-cols-2"></div>
+  </section>
+
+  <section id="skills" class="mx-auto max-w-6xl px-5 py-16">
+    <h2 class="text-2xl font-bold tracking-tight text-slate-900">Skills</h2>
+    <dl id="skillList" class="mt-8 grid gap-x-10 gap-y-6 sm:grid-cols-2"></dl>
+    <div id="edu" class="mt-12 border-t border-slate-200 pt-6"></div>
+  </section>
+</main>
+
+<footer id="contact" class="bg-slate-900 text-slate-300">
+  <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-12">
+    <div>
+      <h2 class="text-xl font-bold text-white">Contact</h2>
+      <p class="mt-1 text-sm">Open to conversations about business intelligence and analytics work.</p>
+    </div>
+    <div id="contacts" class="flex flex-wrap gap-3"></div>
+  </div>
+</footer>
+
+<script>
+/* ---------- Settings ---------- */
+const SHEET_ID = '1b8TS-ZMtqXEzybY2O-iZnUhVO59LpEotrlQJguW5KV4';
+const GID = '0'; // tab to read (first tab)
+const SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&gid=${GID}`;
+
+/* ---------- Fallback data (same columns as the Google Sheet) ----------
+   type | group | title | org | period | text */
+const FALLBACK = [
+['profile','Chennai, India','Sivasubramanian','Senior Business Intelligence Analyst','','Business intelligence and data analytics professional with 4+ years of experience turning operational, clinical, financial and customer data into business decisions. Replaces manual reporting with automated, always-current insights that give leadership real-time visibility into SLA compliance, billing, membership retention and clinical outcomes. Builds internal dashboards and automations for health-tech operations with Google Apps Script, JavaScript and SQL, turning spreadsheet and API data into tools teams use to track service levels, outcomes, billing and inventory.'],
+['contact','','Email','','','sivasubramanian95@gmail.com'],
+['contact','','LinkedIn','','','https://www.linkedin.com/in/sivasubramanian-subbiah-9bb3b8185'],
+
+['metric','','10 hrs','','','saved every week by automating 4-5 recurring reports'],
+['metric','','30%','','','better SLA adherence with live 48-hour Zendesk tracking'],
+['metric','','20-30%','','','improvement in membership renewals'],
+['metric','','20%','','','less manual invoice preparation'],
+['metric','','2-3 days','','','dashboard delivery, down from 2 weeks'],
+['metric','','60%','','','fewer manual update errors at DoorBox, saving 20 hrs a week'],
+
+['role','Current','Senior Business Intelligence Analyst','Twin Health, Chennai','01/2026 - Present','Automated recurring operational reporting with SQL, Power BI and Google Apps Script, removing manual data pulls across 4-5 reports and saving 10 hours per week.'],
+['role','Current','Senior Business Intelligence Analyst','Twin Health, Chennai','01/2026 - Present','Gave coaching and care teams real-time visibility into SLA compliance across all members, replacing manual milestone checks and speeding up follow-up on missed commitments.'],
+['role','Current','Senior Business Intelligence Analyst','Twin Health, Chennai','01/2026 - Present','Streamlined finance billing and receivables reporting, cutting manual invoice preparation by 20%.'],
+['role','Current','Senior Business Intelligence Analyst','Twin Health, Chennai','01/2026 - Present','Delivered churn and retention insights that helped membership teams prioritise renewals and at-risk members, supporting a 20-30% improvement in renewals.'],
+['role','Current','Senior Business Intelligence Analyst','Twin Health, Chennai','01/2026 - Present','Reduced dashboard delivery time from 2 weeks to 2-3 days through AI-assisted development, with every report validated by live testing and business-rule checks before release.'],
+['role','Current','Senior Business Intelligence Analyst','Twin Health, Chennai','01/2026 - Present','Gave support leadership live 48-hour SLA tracking and ticket trend analysis from Zendesk data, enabling earlier escalation of at-risk tickets and 30% better SLA adherence.'],
+['role','Previous','Data Analyst','Twin Health, Chennai','03/2024 - 12/2025','Worked with the product team on the 7-Star Programme, analysing member engagement, SLA achievement, onboarding and NPS; retention rose by about 5-10%.'],
+['role','Previous','Data Analyst','Twin Health, Chennai','03/2024 - 12/2025','Consolidated fragmented customer data with SQL and built a real-time Power BI dashboard with alerts, replacing manual SLA tracking.'],
+['role','Previous','Data Analyst','Twin Health, Chennai','03/2024 - 12/2025','Automated enrollment, churn and reactivation KPIs with SQL ETL queries and a Redash dashboard for real-time leadership tracking.'],
+['role','Previous','Data Analyst','Twin Health, Chennai','03/2024 - 12/2025','Delivered weekly and monthly performance reports to leadership and cross-functional teams, and gathered reporting requirements through Jira tickets.'],
+['role','Previous','Data Analyst','Twin Health, Chennai','03/2024 - 12/2025','Analysed Zendesk tickets to show the team which issues customers raised most often.'],
+['role','Earlier','Data Analyst','DoorBox Corporation, Chennai','08/2022 - 02/2024','Maintained a MySQL database of 1,000+ investor and customer records, keeping data accurate and ready for outreach.'],
+['role','Earlier','Data Analyst','DoorBox Corporation, Chennai','08/2022 - 02/2024','Automated table updates with SQL procedures and functions, cutting manual update errors by 60% and saving 20 hours per week.'],
+
+['mini','Automation','This portfolio: GitHub Pages + Google Sheets','HTML · Tailwind CSS · JavaScript · Google Sheets','','A single-file site that reads its own content from a Google Sheet owned by a different Google account. Publishing the sheet to the web means no tokens sit in the public repo, and an edit to the sheet shows up on the next page load. A built-in copy of the content keeps the site working if the sheet is unreachable.'],
+['project','Retention','Retention Follow-Up CRM','Apps Script · Redash API · Google Sheets · SQL','','Call logging with outcomes, a daily queue, a My Day view and a manager scorecard for contacting discharged members. Team leads assign members to specialists, who see only their own list. Pulls from 35 Redash SQL queries every 4 hours.'],
+['project','Operations','Care Program SLA Compliance Dashboard','Apps Script · Redash · Google Sheets','','Shows whether members reach each care milestone within its SLA target, from enrollment to coaching, with drill-down member lists, a journey timeline, a completion funnel and Excel downloads.'],
+['project','Operations','Customer Support SLA Dashboard','Apps Script · Google Sheets · Zendesk data','','Live monthly reporting with pivot and trend views, a 48-hour business-hours SLA (Monday to Saturday) and open-ticket breach tracking.'],
+['project','Retention','Discharged Members RCA Dashboard','Apps Script · Redash','','Root-cause analysis of why members left a diabetes programme, checking each member against targets for blood markers, weight, steps, sleep and meal logs, with a PDF member summary.'],
+['project','Clinical','Clinical Cohort Outcomes Dashboard','Apps Script · SVG charts','','Cohort outcomes with normal-range status for HbA1c, glucose, creatinine, cholesterol and BMI, percentage-normalised KPIs, member ID anonymisation and Excel export.'],
+['project','Clinical','Diabetes Coach Engagement Dashboard','Apps Script · Redash · SQL','','Gives coaches a view of members with latest HbA1c of 9 or higher, combining 30 days of food, activity, weight, sleep and step logs, filterable by coach and doctor.'],
+['project','Finance','Billing and Receivables Dashboard','Apps Script · Google Sheets · Drive','','Single and bulk invoicing, accounts receivable, aging and overdue views and a pricing matrix, with consolidated multi-page PDF invoices saved to Drive and role-based access.'],
+['project','Finance','Inventory Reconciliation Dashboard','Apps Script · Zoho Inventory data','','Compares member eligibility and CRM orders with dispatch records to find wrong items, shortages and excess quantities, with separate rules for new and reactivated members.'],
+['project','Sales','B2B Lead Management CRM','Apps Script · Google Sheets','','Drag-and-drop pipeline from New Lead to Won/Lost, appointment emails and reminders, bulk CSV/Excel import and automated Drive backups. Lead import and branding updates, and a single reusable backup file in place of weekly backup files.'],
+['project','Automation','Redash to Sheets Automation','Apps Script · Redash API','','Replaced IMPORTDATA formulas with scheduled Apps Script for multi-tab reports, with API keys held in Script Properties, and a 30-minute lead upload that routes rows to tabs by lead type.'],
+['project','Operations','Onboarding Report Dashboard','Apps Script · Google Sheets','','KPI cards with drill-down popups for onboarding records, applying SLA rules that count full 24-hour days and exclude Sundays.'],
+['project','Operations','Ticket Response-Time Audit Dashboard','Apps Script · JavaScript','','Checks doctor and coach replies against working-hour turnaround rules (9 AM to 6 PM, Monday to Saturday), handling system-generated, duplicate and covered tickets, with clickable KPIs, filters and Excel export.'],
+['project','Operations','Member App Status Dashboard','Apps Script · Redash API','','KPI cards and a searchable, sortable, paginated table with multi-select filters, overdue-day indicators and Excel download.'],
+['project','Retention','Membership and Churn Analytics','Apps Script · Redash · SQL','','Churn and retention views with renewal tracking logic and drill-down popups, plus daily and monthly churn tables with discharged member lists and Excel export.'],
+['project','Clinical','Facial Scan Analytics Dashboard','Apps Script · Chart.js · Redash','','Multi-tab dashboard with individual member analysis, trend charts, locked scan windows and multi-select filters, restyled with a consistent brand palette.'],
+['project','Clinical','WBDT Population Health Dashboards','Apps Script · Redash','','Workforce health dashboard with registration and activation KPIs and cohort profiles on live, fully dynamic data. Merged with the facial scan dashboard into one navigation, resolving function collisions and CSS scoping.'],
+['project','Automation','Daily Member Data Import','Apps Script','','Daily scheduled import for a birthday list, built after the formula-based import failed on data size.'],
+['project','Automation','Partner Webhook Receiver','Apps Script · webhooks','','Receiver for health assessment reports sent by a partner. Workspace access rules block direct external delivery, so it works through a relay.'],
+['project','Automation','Lab Report Upload Pipeline','Apps Script · Python · GitHub Actions','','Took over an existing upload pipeline for lab reports. Excel upload is automated; PDF attachment handling is being fixed.'],
+['project','SQL and analysis','Reactivated Members Query','MySQL','','Detects members moving from Discharged or Inactive back to Pending_Active or Active, using a self-join on an audit table.'],
+['project','SQL and analysis','Diabetes Engagement Queries','SQL · Redash','','Changed the queries from a top-50 list to all members with latest HbA1c of 9 or higher and their last 30 days of logs, adding coach and doctor names to support dashboard filtering.'],
+['project','SQL and analysis','Programme Performance Analysis','Python · pandas','','Flagged clients meeting high-performance thresholds on weight loss, muscle mass and visceral fat.'],
+['project','SQL and analysis','Facial Scan Accuracy Study','Data analysis','','Compared facial-scan readings with wearable data on matched dates.'],
+['fix','','Billing accuracy','','','Fixed blood draw rates that were applied wrongly, invoice PDF subtotals that left out tax, and GST totals that did not match line items.'],
+['fix','','Billing dashboard bugs','','','Fixed hard bugs in column targeting, PDF handling and filter-dependent indexing.'],
+['fix','','Missing scan records','','','Traced empty results to text-formatted dates that JavaScript could not parse. The fix surfaced 66 off-schedule scans.'],
+['fix','','Filter reliability','','','Resolved multi-select bugs that broke KPI totals and charts by replacing a placeholder value with a clear three-state model.'],
+['fix','','Lead import','','','Fixed race conditions by processing batches one after another.'],
+['fix','','Blank date column','','','Fixed a field-name casing mismatch between server and browser code.'],
+['fix','','SQL date type','','','Corrected a CASE expression to return DATE rather than DATETIME by wrapping branches in DATE() and using NULL fallbacks.'],
+['fix','','Google Sheets formulas','','','Fixed FILTER formula errors and extracted duplicate rows across wide datasets.'],
+
+['skill','','Business intelligence','','','Power BI, Tableau, Looker Studio, Redash, KPI definition, SLA monitoring, churn and retention analysis, root cause analysis, data validation'],
+['skill','','Data and programming','','','SQL, MySQL, PL/SQL, Python (pandas), JavaScript, ETL-style automation'],
+['skill','','Automation and integration','','','Google Apps Script, Google Sheets, Redash APIs, REST APIs, webhooks, scheduled triggers, GitHub Actions'],
+['skill','','Tools and collaboration','','','Advanced Excel, Jira, Zendesk, Chart.js, SheetJS, requirement gathering, stakeholder management'],
+['skill','','Domains','','','Healthcare analytics, digital health, mobile application analytics, AI-integrated platforms, e-commerce'],
+['education','','B.E. Electronics and Communication Engineering','Tagore Engineering College, Chennai','2012 - 2016','']
+].map(([type,group,title,org,period,text])=>({type,group,title,org,period,text}));
+
+/* ---------- Helpers ---------- */
+const $ = id => document.getElementById(id);
+const E = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function parseCSV(t){
+  const rows=[];let row=[],f='',q=false;
+  for(let i=0;i<t.length;i++){
+    const c=t[i];
+    if(q){ if(c==='"'){ if(t[i+1]==='"'){f+='"';i++;} else q=false; } else f+=c; }
+    else if(c==='"') q=true;
+    else if(c===','){ row.push(f); f=''; }
+    else if(c==='\n'||c==='\r'){ if(c==='\r'&&t[i+1]==='\n') i++; row.push(f); rows.push(row); row=[]; f=''; }
+    else f+=c;
+  }
+  if(f||row.length){ row.push(f); rows.push(row); }
+  return rows;
+}
+function toObjects(rows){
+  const h=rows[0].map(x=>x.trim().toLowerCase());
+  if(!['type','title','text'].every(k=>h.includes(k))) throw new Error('Unexpected columns');
+  return rows.slice(1).map(r=>Object.fromEntries(h.map((k,i)=>[k,(r[i]||'').trim()]))).filter(o=>o.type);
+}
+async function loadSheet(){
+  const ctl=new AbortController(); const timer=setTimeout(()=>ctl.abort(),8000);
+  try{
+    const res=await fetch(SHEET_URL,{signal:ctl.signal});
+    if(!res.ok) throw new Error('HTTP '+res.status);
+    const data=toObjects(parseCSV(await res.text()));
+    if(!data.some(r=>r.type==='role')) throw new Error('No experience rows');
+    return data;
+  } finally { clearTimeout(timer); }
+}
+
+/* ---------- Render ---------- */
+function render(d, live){
+  const by=t=>d.filter(r=>r.type===t);
+  const p=by('profile')[0]||{};
+  $('name').textContent=p.title||'';
+  $('headline').textContent=p.org||'';
+  $('loc').textContent=p.group||'';
+  $('summary').textContent=p.text||'';
+  document.title=`${p.title||'Portfolio'} | ${p.org||''}`;
+
+  $('metrics').innerHTML=by('metric').map(m=>`
+    <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+      <div class="text-2xl font-extrabold tracking-tight text-indigo-700">${E(m.title)}</div>
+      <div class="mt-1 text-xs leading-snug text-slate-600">${E(m.text)}</div>
+    </div>`).join('');
+
+  const roles=[];
+  by('role').forEach(r=>{
+    const k=[r.title,r.org,r.period].join('|');
+    let x=roles.find(y=>y.k===k);
+    if(!x) roles.push(x={k,...r,b:[]});
+    x.b.push(r.text);
+  });
+  $('roles').innerHTML=roles.map(r=>`
+    <li class="relative">
+      <span class="absolute -left-[31px] top-1.5 h-2.5 w-2.5 rounded-full ${r.group==='Current'?'bg-indigo-600 ring-4 ring-indigo-100':'bg-slate-400'}"></span>
+      <div class="flex flex-wrap items-baseline justify-between gap-x-4">
+        <h3 class="text-lg font-bold text-slate-900">${E(r.title)}, ${E(r.org)}</h3>
+        <span class="text-sm font-medium text-slate-500">${E(r.period)}</span>
+      </div>
+      <ul class="mt-3 max-w-3xl list-disc space-y-2 pl-5 marker:text-slate-400">${r.b.map(b=>`<li>${E(b)}</li>`).join('')}</ul>
+    </li>`).join('');
+
+  const projects=by('project');
+  const mini=by('mini')[0];
+  $('mini').innerHTML=mini?`
+    <article class="rounded-2xl border border-indigo-200 bg-indigo-50/60 p-6">
+      <div class="flex flex-wrap items-center gap-3">
+        <h3 class="text-lg font-bold text-slate-900">${E(mini.title)}</h3>
+        <span class="rounded-full bg-indigo-600 px-2.5 py-0.5 text-xs font-semibold text-white">Mini project</span>
+      </div>
+      <p class="mt-3 max-w-3xl">${E(mini.text)}</p>
+      <div class="mt-5 flex flex-wrap items-center gap-2 text-sm font-semibold text-slate-700" aria-label="Data flow">
+        <span class="rounded-lg border border-slate-200 bg-white px-3 py-2">Google Sheet (separate account)</span><span aria-hidden="true">&rarr;</span>
+        <span class="rounded-lg border border-slate-200 bg-white px-3 py-2">Public CSV query endpoint</span><span aria-hidden="true">&rarr;</span>
+        <span class="rounded-lg border border-slate-200 bg-white px-3 py-2">This page on GitHub Pages</span>
+      </div>
+      <p class="mt-4 text-xs text-slate-500">${E(mini.org)}</p>
+    </article>`:'';
+
+  const groups=['All',...new Set(projects.map(x=>x.group).filter(Boolean))];
+  const draw=g=>{
+    $('grid').innerHTML=projects.filter(x=>g==='All'||x.group===g).map(x=>`
+      <article class="flex flex-col rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div class="flex items-start justify-between gap-3">
+          <h3 class="font-bold leading-snug text-slate-900">${E(x.title)}</h3>
+          <span class="shrink-0 rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-600">${E(x.group)}</span>
+        </div>
+        <p class="mt-3 text-sm leading-relaxed">${E(x.text)}</p>
+        <p class="mt-auto pt-4 text-xs font-medium text-indigo-700">${E(x.org)}</p>
+      </article>`).join('');
+    $('filters').innerHTML=groups.map(k=>`<button type="button" data-g="${E(k)}" aria-pressed="${k===g}" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold ${k===g?'border-indigo-600 bg-indigo-600 text-white':'border-slate-300 bg-white text-slate-600 hover:border-indigo-400'}">${E(k)}</button>`).join('');
+  };
+  $('filters').onclick=e=>{const b=e.target.closest('button');if(b)draw(b.dataset.g)};
+  draw('All');
+
+  $('skillList').innerHTML=by('skill').map(s=>`
+    <div><dt class="font-bold text-slate-900">${E(s.title)}</dt><dd class="mt-1 text-sm leading-relaxed">${E(s.text)}</dd></div>`).join('');
+  $('edu').innerHTML=by('education').map(e=>`
+    <p><span class="font-bold text-slate-900">${E(e.title)}</span>, ${E(e.org)} <span class="text-slate-500">(${E(e.period)})</span></p>`).join('');
+
+  const fixes=by('fix');
+  $('fixes').hidden=!fixes.length;
+  $('fixList').innerHTML=fixes.map(f=>`
+    <div class="rounded-xl border border-slate-200 bg-white p-5"><h3 class="font-bold text-slate-900">${E(f.title)}</h3><p class="mt-2 text-sm leading-relaxed">${E(f.text)}</p></div>`).join('');
+
+  const toLink=v=>/^https?:\/\//i.test(v)?v:/^www\./i.test(v)?'https://'+v:'';
+  $('contacts').innerHTML=by('contact').map((c,i)=>{
+    const mail=c.text.includes('@')&&!c.text.includes('/');
+    const href=mail?'mailto:'+c.text:toLink(c.text);
+    if(!href) return '';
+    return `<a href="${E(href)}" ${mail?'':'target="_blank" rel="noopener noreferrer"'} class="rounded-lg px-4 py-2.5 text-sm font-semibold ${i===0?'bg-indigo-500 text-white hover:bg-indigo-400':'border border-slate-600 text-white hover:border-indigo-400'}">${E(mail?c.text:c.title)}</a>`;
+  }).join('');
+
+  $('dot').className='h-2 w-2 rounded-full '+(live?'bg-emerald-500':'bg-amber-400');
+  $('synctext').textContent=live?'Live from Google Sheet':'Showing built-in copy';
+}
+
+render(FALLBACK,false);
+loadSheet().then(d=>render(d,true)).catch(err=>{console.warn('Sheet not loaded, using built-in data:',err.message)});
+</script>
+</body>
+</html>
