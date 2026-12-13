@@ -40,9 +40,9 @@
     <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(60rem_30rem_at_85%_-10%,rgba(79,70,229,.35),transparent),radial-gradient(40rem_24rem_at_0%_100%,rgba(2,132,199,.25),transparent)]"></div>
     <div class="relative mx-auto grid max-w-6xl gap-10 px-5 py-14 lg:grid-cols-5 lg:py-20">
       <div class="lg:col-span-3">
-        <p id="loc" class="text-sm font-semibold text-sky-300"></p>
-        <h1 id="name" class="mt-3 text-4xl font-extrabold tracking-tight text-white sm:text-6xl"></h1>
+        <h1 id="name" class="text-4xl font-extrabold tracking-tight text-white sm:text-6xl"></h1>
         <p id="headline" class="mt-3 text-xl font-semibold text-indigo-200"></p>
+        <p id="loc" class="mt-2 text-sm font-semibold text-sky-300"></p>
         <p id="summary" class="mt-6 max-w-prose leading-relaxed text-slate-300"></p>
         <div id="domains" class="mt-6 flex flex-wrap gap-2"></div>
         <div class="mt-8 flex flex-wrap gap-3 text-sm font-semibold">
@@ -219,15 +219,44 @@ function toObjects(rows){
   if(!['type','title','text'].every(k => h.includes(k))) throw new Error('Header row must include type, title and text');
   return rows.slice(1).map(r => Object.fromEntries(h.map((k,i) => [k,(r[i]||'').trim()]))).filter(o => o.type);
 }
-async function loadSheet(){
+function sheetData(rows){
+  const data = toObjects(rows);
+  if(!data.some(r => r.type==='role')) throw new Error('No role rows found in the first tab');
+  return data;
+}
+async function viaCsv(){
   const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 8000);
   try{
     const res = await fetch(SHEET_URL, {signal: ctl.signal});
-    if(!res.ok) throw new Error('Google returned HTTP ' + res.status + ' (is the sheet shared as Anyone with the link can view?)');
-    const data = toObjects(parseCSV(await res.text()));
-    if(!data.some(r => r.type==='role')) throw new Error('No role rows found in the first tab');
-    return data;
+    if(!res.ok) throw new Error('Google returned HTTP ' + res.status);
+    return sheetData(parseCSV(await res.text()));
   } finally { clearTimeout(timer); }
+}
+function viaScript(){
+  return new Promise((resolve, reject) => {
+    const cb = '__sheet' + Date.now(), el = document.createElement('script');
+    const done = () => { clearTimeout(timer); delete window[cb]; el.remove(); };
+    const timer = setTimeout(() => { done(); reject(new Error('timed out')); }, 8000);
+    window[cb] = j => {
+      done();
+      try{
+        if(j.status!=='ok') throw new Error((j.errors&&j.errors[0]&&j.errors[0].message) || 'Google refused the request');
+        const t = j.table, labels = t.cols.map(c => (c.label||'').trim());
+        const body = t.rows.map(r => t.cols.map((_,i) => { const c = r.c[i]; return c ? String(c.f ?? c.v ?? '') : ''; }));
+        resolve(sheetData([labels, ...body]));
+      }catch(e){ reject(e); }
+    };
+    el.onerror = () => { done(); reject(new Error('blocked, or the sheet is not shared as Anyone with the link can view')); };
+    el.src = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=responseHandler:${cb}&gid=${GID}&headers=1`;
+    document.head.appendChild(el);
+  });
+}
+async function loadSheet(){
+  try{ return await viaCsv(); }
+  catch(e1){
+    try{ return await viaScript(); }
+    catch(e2){ throw new Error('CSV: ' + e1.message + ' | Script: ' + e2.message); }
+  }
 }
 
 /* ---------- Render ---------- */
@@ -335,7 +364,10 @@ $('dlg').addEventListener('click', e => { if(e.target===$('dlg')) $('dlg').close
 $('dlg').addEventListener('close', () => document.documentElement.classList.remove('overflow-hidden'));
 
 render(FALLBACK, false, '');
-loadSheet().then(d => render(d, true)).catch(err => { console.warn('Sheet not loaded, using built-in data:', err.message); render(FALLBACK, false, err.message); });
+loadSheet().then(d => {
+  try{ render(d, true); }
+  catch(err){ console.error(err); render(FALLBACK, false, 'Sheet loaded but could not be displayed: ' + err.message); }
+}).catch(err => { console.warn('Sheet not loaded, using built-in data:', err.message); render(FALLBACK, false, err.message); });
 </script>
 </body>
 </html>
